@@ -12,7 +12,10 @@ export default function RoleSelectionScreen() {
 
       <Pressable
         style={styles.card}
-        onPress={() => router.push("/(patient)/home")}
+            onPress={() => router.push({
+             pathname: "/auth",
+            params: { role: "patient" }
+           })}
       >
         <Text style={styles.icon}>👤</Text>
         <View style={styles.cardContent}>
@@ -26,7 +29,10 @@ export default function RoleSelectionScreen() {
 
       <Pressable
         style={styles.card}
-        onPress={() => router.push("/(doctor)/dashboard")}
+        onPress={() => router.push({
+          pathname: "/auth",
+           params: { role: "doctor" }
+          })}
       >
         <Text style={styles.icon}>🩺</Text>
         <View style={styles.cardContent}>
