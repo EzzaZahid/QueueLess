@@ -10,87 +10,34 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router } from "expo-router";
+import { useDoctorQueue } from "../../context/DoctorQueueContext";
 
-const initialPatients = [
-  {
-    id: "p1",
-    queueNumber: "QL-103",
-    name: "Sara Malik",
-    age: 28,
-    gender: "Female",
-    service: "General Consultation",
-    time: "10:10 AM",
-    status: "Serving",
-  },
-  {
-    id: "p2",
-    queueNumber: "QL-104",
-    name: "Muhammad Ahmed",
-    age: 35,
-    gender: "Male",
-    service: "General Consultation",
-    time: "10:30 AM",
-    status: "Waiting",
-  },
-  {
-    id: "p3",
-    queueNumber: "QL-105",
-    name: "Fatima Noor",
-    age: 24,
-    gender: "Female",
-    service: "Follow-up Visit",
-    time: "10:50 AM",
-    status: "Waiting",
-  },
-  {
-    id: "p4",
-    queueNumber: "QL-106",
-    name: "Ali Hassan",
-    age: 42,
-    gender: "Male",
-    service: "General Consultation",
-    time: "11:10 AM",
-    status: "Waiting",
-  },
-  {
-    id: "p5",
-    queueNumber: "QL-107",
-    name: "Ayesha Siddiqui",
-    age: 31,
-    gender: "Female",
-    service: "Routine Checkup",
-    time: "11:30 AM",
-    status: "Completed",
-  },
-  {
-    id: "p6",
-    queueNumber: "QL-108",
-    name: "Usman Tariq",
-    age: 39,
-    gender: "Male",
-    service: "General Consultation",
-    time: "11:50 AM",
-    status: "Skipped",
-  },
-];
-
-const filters = ["All", "Waiting", "Serving", "Completed"];
+const filters = ["All", "Waiting", "Serving", "Completed", "Skipped"];
 
 export default function DoctorQueue() {
   const [selectedFilter, setSelectedFilter] = useState("All");
 
+  const { patients, callNext, updatePatientStatus } = useDoctorQueue();
+
+  const servingPatient = patients.find(
+    (patient) => patient.status === "Serving"
+  );
+
+  const waitingPatients = patients.filter(
+    (patient) => patient.status === "Waiting"
+  );
+
   const filteredPatients =
     selectedFilter === "All"
-      ? initialPatients
-      : initialPatients.filter(
-          (patient) => patient.status === selectedFilter
-        );
+      ? patients
+      : patients.filter((patient) => patient.status === selectedFilter);
 
   const counts = {
-    All: initialPatients.length,
-    Waiting: initialPatients.filter((p) => p.status === "Waiting").length,
-    Serving: initialPatients.filter((p) => p.status === "Serving").length,
-    Completed: initialPatients.filter((p) => p.status === "Completed").length,
+    All: patients.length,
+    Waiting: waitingPatients.length,
+    Serving: patients.filter((p) => p.status === "Serving").length,
+    Completed: patients.filter((p) => p.status === "Completed").length,
+    Skipped: patients.filter((p) => p.status === "Skipped").length,
   };
 
   function getStatusStyle(status) {
@@ -135,11 +82,73 @@ export default function DoctorQueue() {
         {/* Queue Summary */}
         <View style={styles.summaryCard}>
           <Text style={styles.summaryLabel}>TOTAL PATIENTS TODAY</Text>
-          <Text style={styles.summaryNumber}>{initialPatients.length}</Text>
+          <Text style={styles.summaryNumber}>{patients.length}</Text>
           <Text style={styles.summaryDescription}>
             Patients registered in today's queue
           </Text>
         </View>
+
+        {/* Queue Actions */}
+        <Text style={styles.sectionTitle}>Queue Actions</Text>
+
+        {servingPatient ? (
+          <View style={styles.actionCard}>
+            <Text style={styles.actionLabel}>CURRENTLY SERVING</Text>
+            <Text style={styles.actionPatient}>
+              {servingPatient.name}
+            </Text>
+            <Text style={styles.actionQueue}>
+              {servingPatient.queueNumber} · {servingPatient.service}
+            </Text>
+
+            <View style={styles.actionButtons}>
+              <Pressable
+                style={styles.skipButton}
+                onPress={() =>
+                  updatePatientStatus(servingPatient.id, "Skipped")
+                }
+              >
+                <Text style={styles.skipButtonText}>Skip Patient</Text>
+              </Pressable>
+
+              <Pressable
+                style={styles.completeButton}
+                onPress={() =>
+                  updatePatientStatus(servingPatient.id, "Completed")
+                }
+              >
+                <Text style={styles.completeButtonText}>
+                  Complete Visit
+                </Text>
+              </Pressable>
+            </View>
+
+            <Text style={styles.actionHint}>
+              Complete or skip this consultation before calling the next patient.
+            </Text>
+          </View>
+        ) : waitingPatients.length > 0 ? (
+          <View style={styles.actionCard}>
+            <Text style={styles.actionLabel}>NO PATIENT CURRENTLY SERVING</Text>
+            <Text style={styles.actionPatient}>Ready for the next patient?</Text>
+            <Text style={styles.actionQueue}>
+              {waitingPatients.length} patient(s) waiting
+            </Text>
+
+            <Pressable style={styles.callNextButton} onPress={callNext}>
+              <Text style={styles.callNextButtonText}>
+                Call Next Patient →
+              </Text>
+            </Pressable>
+          </View>
+        ) : (
+          <View style={styles.actionCard}>
+            <Text style={styles.actionPatient}>Queue is clear</Text>
+            <Text style={styles.actionHint}>
+              There are no waiting patients remaining.
+            </Text>
+          </View>
+        )}
 
         {/* Filters */}
         <Text style={styles.sectionTitle}>Queue Overview</Text>
@@ -207,8 +216,15 @@ export default function DoctorQueue() {
                   </Text>
                 </View>
 
-                <View style={[styles.statusBadge, getStatusStyle(patient.status)]}>
-                  <Text style={styles.statusText}>{patient.status}</Text>
+                <View
+                  style={[
+                    styles.statusBadge,
+                    getStatusStyle(patient.status),
+                  ]}
+                >
+                  <Text style={styles.statusText}>
+                    {patient.status}
+                  </Text>
                 </View>
               </View>
 
@@ -311,7 +327,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#087E8B",
     borderRadius: 18,
     padding: 21,
-    marginBottom: 27,
+    marginBottom: 25,
   },
   summaryLabel: {
     color: "#C5EBE9",
@@ -334,6 +350,79 @@ const styles = StyleSheet.create({
     color: "#172B3A",
     fontSize: 17,
     fontWeight: "800",
+  },
+  actionCard: {
+    backgroundColor: "#FFFFFF",
+    borderRadius: 17,
+    padding: 17,
+    marginTop: 13,
+    marginBottom: 25,
+    borderWidth: 1,
+    borderColor: "#E7EFF1",
+  },
+  actionLabel: {
+    color: "#087E8B",
+    fontSize: 9,
+    fontWeight: "800",
+    letterSpacing: 0.8,
+  },
+  actionPatient: {
+    color: "#172B3A",
+    fontSize: 17,
+    fontWeight: "800",
+    marginTop: 8,
+  },
+  actionQueue: {
+    color: "#82919B",
+    fontSize: 11,
+    marginTop: 5,
+  },
+  actionButtons: {
+    flexDirection: "row",
+    gap: 10,
+    marginTop: 17,
+  },
+  skipButton: {
+    flex: 1,
+    padding: 13,
+    borderRadius: 11,
+    alignItems: "center",
+    backgroundColor: "#FFF1E8",
+  },
+  skipButtonText: {
+    color: "#B65F27",
+    fontSize: 11,
+    fontWeight: "800",
+  },
+  completeButton: {
+    flex: 1,
+    padding: 13,
+    borderRadius: 11,
+    alignItems: "center",
+    backgroundColor: "#087E8B",
+  },
+  completeButtonText: {
+    color: "#FFFFFF",
+    fontSize: 11,
+    fontWeight: "800",
+  },
+  callNextButton: {
+    backgroundColor: "#087E8B",
+    padding: 14,
+    borderRadius: 11,
+    alignItems: "center",
+    marginTop: 17,
+  },
+  callNextButtonText: {
+    color: "#FFFFFF",
+    fontSize: 12,
+    fontWeight: "800",
+  },
+  actionHint: {
+    color: "#82919B",
+    fontSize: 10,
+    lineHeight: 16,
+    marginTop: 12,
   },
   filterContainer: {
     gap: 9,

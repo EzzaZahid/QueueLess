@@ -1,10 +1,14 @@
 
 import { Stack } from "expo-router";
-
+import { DoctorQueueProvider } from "../../context/DoctorQueueContext";
 export default function DoctorLayout() {
   return (
-    <Stack screenOptions={{ headerShown: false }}>
-      <Stack.Screen name="dashboard" />
-    </Stack>
+    <DoctorQueueProvider>
+      <Stack screenOptions={{ headerShown: false }}>
+        <Stack.Screen name="dashboard" />
+        <Stack.Screen name="queue" />
+        <Stack.Screen name="patient-details" />
+      </Stack>
+    </DoctorQueueProvider>
   );
 }
