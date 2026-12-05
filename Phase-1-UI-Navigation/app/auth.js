@@ -59,12 +59,13 @@ export default function AuthScreen() {
       }
     }
 
-    // UI prototype only: no real account is created or verified.
-    router.replace(
-      isDoctor ? "/(doctor)/dashboard" : "/(patient)/home"
-    );
-  }
-
+// UI prototype only: no real account is created or verified.
+router.replace(
+  isDoctor
+    ? "/(doctor)/dashboard"
+    : "/(patient)/(tabs)/home"
+);
+} // End of handleSubmit()
 
 return (
   <KeyboardAvoidingView
@@ -410,3 +411,24 @@ const styles = StyleSheet.create({
     marginTop: 25,
   },
 });
+
+
+
+// export default function AuthScreen() {
+
+//   // States and variables
+
+//   function handleSubmit() {
+
+//     // Validation
+
+//     // Navigation
+//     router.replace(...);
+
+//   } // handleSubmit ends here
+
+//   return (
+//     // Your complete UI
+//   );
+
+// } // AuthScreen ends here

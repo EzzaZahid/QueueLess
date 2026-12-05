@@ -129,7 +129,7 @@ export default function PatientProfileScreen() {
 
           <TouchableOpacity
             style={styles.menuItem}
-            onPress={() => router.push("/(patient)/my-queue")}
+            onPress={() => router.push("/(patient)/(tabs)/my-queue")}
           >
             <View style={styles.menuIcon}>
               <Text style={styles.menuIconText}>◷</Text>
@@ -149,7 +149,7 @@ export default function PatientProfileScreen() {
 
           <TouchableOpacity
             style={styles.menuItem}
-            onPress={() => router.push("/(patient)/appointment-history")}
+            onPress={() => router.push("/(patient)/(tabs)/appointment-history")}
           >
             <View style={styles.menuIcon}>
               <Text style={styles.menuIconText}>▤</Text>

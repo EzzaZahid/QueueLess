@@ -152,7 +152,7 @@ export default function AppointmentHistoryScreen() {
 
             <TouchableOpacity
               style={styles.primaryButton}
-              onPress={() => router.replace("/(patient)/home")}
+              onPress={() => router.replace("/(patient)/(tabs)/home")}
             >
               <Text style={styles.primaryButtonText}>
                 Find a Doctor

@@ -1,5 +1,5 @@
 import { router } from "expo-router";
-import { doctors } from "../../data/doctors";
+import { doctors } from "../../../data/doctors";
 import { useMemo, useState } from "react";
 import {
   View,
@@ -43,12 +43,12 @@ export default function PatientHome() {
     });
   }, [search, selectedSpecialty]);
 
- const openDoctorProfile = (doctor) => {
+const openDoctorProfile = (doctor) => {
   router.push({
-    pathname: "/(patient)/doctor/[id]",
+    pathname: "/doctor/[id]",
     params: { id: doctor.id },
   });
- };
+};
 
   return (
     <SafeAreaView style={styles.safeArea}>

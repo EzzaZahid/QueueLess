@@ -27,7 +27,7 @@ export default function MyQueueScreen() {
     : null;
 
   const handleGoHome = () => {
-    router.replace("/(patient)/home");
+    router.replace("/(patient)/(tabs)/home");
   };
 
   const handleViewTicket = () => {
@@ -63,7 +63,7 @@ export default function MyQueueScreen() {
 <View style={styles.headerActions}>
   <TouchableOpacity
     style={styles.homeButton}
-    onPress={() => router.push("/(patient)/appointment-history")}
+    onPress={() => router.push("/(patient)/(tabs)/appointment-history")}
   >
     <Text style={styles.homeButtonText}>History</Text>
   </TouchableOpacity>

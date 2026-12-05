@@ -44,7 +44,7 @@ export default function QueueTicket() {
 
           <Pressable
             style={styles.primaryButton}
-            onPress={() => router.replace("/(patient)/home")}
+            onPress={() => router.replace("/(patient)/(tabs)/home")}
           >
             <Text style={styles.primaryButtonText}>Go to Home</Text>
           </Pressable>
@@ -186,7 +186,7 @@ export default function QueueTicket() {
 
         <Pressable
   style={styles.primaryButton}
-  onPress={() => router.push("/(patient)/my-queue")}
+  onPress={() => router.push("/(patient)/(tabs)/my-queue")}
 >
   <Text style={styles.primaryButtonText}>
     Track My Queue →
@@ -196,7 +196,7 @@ export default function QueueTicket() {
         {/* Home Button */}
         <Pressable
           style={styles.primaryButton}
-          onPress={() => router.replace("/(patient)/home")}
+          onPress={() => router.replace("/(patient)/(tabs)/home")}
         >
           <Text style={styles.primaryButtonText}>
             Back to Patient Home →
