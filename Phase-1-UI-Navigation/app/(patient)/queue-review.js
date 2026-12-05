@@ -8,6 +8,7 @@ import {
   StyleSheet,
   StatusBar,
 } from "react-native";
+import { useQueue } from "../../context/QueueContext";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router, useLocalSearchParams } from "expo-router";
 
@@ -16,7 +17,7 @@ import { services } from "../../data/services";
 
 export default function QueueReview() {
   const params = useLocalSearchParams();
-
+  const { setActiveQueue } = useQueue();
   const doctorId = Array.isArray(params.doctorId)
     ? params.doctorId[0]
     : params.doctorId;
@@ -50,18 +51,26 @@ export default function QueueReview() {
     return `${hours}h ${remainingMinutes}m`;
   };
 
-  const handleConfirm = () => {
-    const queueNumber = `QL-${Math.floor(100 + Math.random() * 900)}`;
+const handleConfirm = () => {
+  const queueNumber = `QL-${Math.floor(100 + Math.random() * 900)}`;
 
-    router.push({
-      pathname: "/(patient)/queue-ticket",
-      params: {
-        doctorId: doctor.id,
-        serviceId: service.id,
-        queueNumber,
-      },
-    });
-  };
+  setActiveQueue({
+    queueNumber,
+    doctorId: doctor.id,
+    serviceId: service.id,
+    peopleAhead: service.peopleAhead,
+    estimatedWait: service.peopleAhead * service.duration,
+  });
+
+  router.push({
+    pathname: "/(patient)/queue-ticket",
+    params: {
+      doctorId: doctor.id,
+      serviceId: service.id,
+      queueNumber,
+    },
+  });
+};
 
   if (!doctor || !service) {
     return (
