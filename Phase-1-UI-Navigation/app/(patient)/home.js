@@ -1,4 +1,5 @@
-
+import { router } from "expo-router";
+import { doctors } from "../../data/doctors";
 import { useMemo, useState } from "react";
 import {
   View,
@@ -20,52 +21,6 @@ const specialties = [
   "Dermatology",
 ];
 
-const doctors = [
-  {
-    id: "d1",
-    name: "Dr. Ayesha Khan",
-    specialty: "General",
-    qualification: "MBBS, FCPS",
-    clinic: "City Medical Centre",
-    experience: "8 years experience",
-    availability: "Available",
-    initials: "AK",
-    fee: "Rs. 1,500",
-  },
-  {
-    id: "d2",
-    name: "Dr. Hamza Ali",
-    specialty: "Cardiology",
-    qualification: "MBBS, FCPS Cardiology",
-    clinic: "Heart Care Hospital",
-    experience: "12 years experience",
-    availability: "Available",
-    initials: "HA",
-    fee: "Rs. 2,500",
-  },
-  {
-    id: "d3",
-    name: "Dr. Sara Ahmed",
-    specialty: "Dentist",
-    qualification: "BDS, RDS",
-    clinic: "Smile Dental Clinic",
-    experience: "6 years experience",
-    availability: "Busy",
-    initials: "SA",
-    fee: "Rs. 1,200",
-  },
-  {
-    id: "d4",
-    name: "Dr. Usman Raza",
-    specialty: "Dermatology",
-    qualification: "MBBS, FCPS Dermatology",
-    clinic: "Skin Wellness Clinic",
-    experience: "10 years experience",
-    availability: "Available",
-    initials: "UR",
-    fee: "Rs. 2,000",
-  },
-];
 
 export default function PatientHome() {
   const [search, setSearch] = useState("");
@@ -88,12 +43,12 @@ export default function PatientHome() {
     });
   }, [search, selectedSpecialty]);
 
-  const openDoctorProfile = (doctor) => {
-    Alert.alert(
-      doctor.name,
-      "Doctor profile and consultation details will be available in Part 2."
-    );
-  };
+ const openDoctorProfile = (doctor) => {
+  router.push({
+    pathname: "/(patient)/doctor/[id]",
+    params: { id: doctor.id },
+  });
+ };
 
   return (
     <SafeAreaView style={styles.safeArea}>
