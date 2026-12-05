@@ -244,6 +244,15 @@ export default function DoctorDashboard() {
 </Pressable>
 
 
+<Pressable
+  style={styles.manageQueueButton}
+  onPress={() => router.push("/(doctor)/services")}
+>
+  <Text style={styles.manageQueueText}>
+    Manage Services →
+  </Text>
+</Pressable>
+
         {/* Footer */}
         <Text style={styles.footer}>
           QLess · Healthcare, without the wait.

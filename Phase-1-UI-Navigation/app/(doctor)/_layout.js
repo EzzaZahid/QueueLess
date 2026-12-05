@@ -8,6 +8,7 @@ export default function DoctorLayout() {
         <Stack.Screen name="dashboard" />
         <Stack.Screen name="queue" />
         <Stack.Screen name="patient-details" />
+        <Stack.Screen name="services" />
       </Stack>
     </DoctorQueueProvider>
   );

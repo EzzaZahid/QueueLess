@@ -1,0 +1,754 @@
+
+import React, { useState } from "react";
+import {
+  View,
+  Text,
+  TextInput,
+  ScrollView,
+  Pressable,
+  StyleSheet,
+  StatusBar,
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { router } from "expo-router";
+
+const initialServices = [
+  {
+    id: "s1",
+    name: "General Consultation",
+    description: "General health concerns and medical advice",
+    duration: 20,
+    fee: 1500,
+    enabled: true,
+  },
+  {
+    id: "s2",
+    name: "Follow-up Visit",
+    description: "Review progress and ongoing treatment",
+    duration: 15,
+    fee: 1000,
+    enabled: true,
+  },
+  {
+    id: "s3",
+    name: "Routine Checkup",
+    description: "Regular health examination",
+    duration: 30,
+    fee: 2000,
+    enabled: true,
+  },
+  {
+    id: "s4",
+    name: "Specialist Consultation",
+    description: "Detailed consultation for specific concerns",
+    duration: 40,
+    fee: 2500,
+    enabled: false,
+  },
+];
+
+export default function DoctorServices() {
+  const [services, setServices] = useState(initialServices);
+
+  const [showAddForm, setShowAddForm] = useState(false);
+  const [editingServiceId, setEditingServiceId] = useState(null);
+const [serviceName, setServiceName] = useState("");
+const [serviceDescription, setServiceDescription] = useState("");
+const [serviceDuration, setServiceDuration] = useState("");
+const [serviceFee, setServiceFee] = useState("");
+
+const [formError, setFormError] = useState("");
+
+  const toggleService = (id) => {
+    setServices((previousServices) =>
+      previousServices.map((service) =>
+        service.id === id
+          ? { ...service, enabled: !service.enabled }
+          : service
+      )
+    );
+  };
+
+  const editService = (service) => {
+  setEditingServiceId(service.id);
+
+  setServiceName(service.name);
+  setServiceDescription(service.description);
+  setServiceDuration(String(service.duration));
+  setServiceFee(String(service.fee));
+
+  setFormError("");
+  setShowAddForm(true);
+};
+
+const addService = () => {
+  if (
+    !serviceName.trim() ||
+    !serviceDescription.trim() ||
+    !serviceDuration.trim() ||
+    !serviceFee.trim()
+  ) {
+    setFormError("Please fill in all fields.");
+    return;
+  }
+
+  const duration = Number(serviceDuration);
+  const fee = Number(serviceFee);
+
+  if (
+    !Number.isInteger(duration) ||
+    duration <= 0 ||
+    !Number.isFinite(fee) ||
+    fee < 0
+  ) {
+    setFormError("Enter a valid duration and fee.");
+    return;
+  }
+
+  if (editingServiceId) {
+    setServices((previousServices) =>
+      previousServices.map((service) =>
+        service.id === editingServiceId
+          ? {
+              ...service,
+              name: serviceName.trim(),
+              description: serviceDescription.trim(),
+              duration,
+              fee,
+            }
+          : service
+      )
+    );
+  } else {
+    const newService = {
+      id: Date.now().toString(),
+      name: serviceName.trim(),
+      description: serviceDescription.trim(),
+      duration,
+      fee,
+      enabled: true,
+    };
+
+    setServices((previousServices) => [
+      ...previousServices,
+      newService,
+    ]);
+  }
+
+  setServiceName("");
+  setServiceDescription("");
+  setServiceDuration("");
+  setServiceFee("");
+  setEditingServiceId(null);
+  setFormError("");
+  setShowAddForm(false);
+};
+
+  const activeCount = services.filter(
+    (service) => service.enabled
+  ).length;
+
+  return (
+    <SafeAreaView style={styles.safeArea}>
+      <StatusBar barStyle="dark-content" backgroundColor="#F5F8FA" />
+
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.container}
+      >
+        {/* Header */}
+        <View style={styles.header}>
+          <Pressable
+            style={styles.backButton}
+            onPress={() => router.back()}
+          >
+            <Text style={styles.backText}>‹</Text>
+          </Pressable>
+
+          <View style={styles.headerText}>
+            <Text style={styles.tag}>QLess · DOCTOR PORTAL</Text>
+            <Text style={styles.title}>Manage Services</Text>
+            <Text style={styles.subtitle}>
+              Configure your consultation options
+            </Text>
+          </View>
+        </View>
+
+        {/* Overview */}
+        <View style={styles.overviewCard}>
+          <View>
+            <Text style={styles.overviewLabel}>AVAILABLE SERVICES</Text>
+            <Text style={styles.overviewValue}>
+              {activeCount} of {services.length}
+            </Text>
+            <Text style={styles.overviewSubtitle}>
+              Services patients can currently book
+            </Text>
+          </View>
+
+          <View style={styles.overviewIcon}>
+            <Text style={styles.overviewSymbol}>✚</Text>
+          </View>
+        </View>
+
+        {/* Section Heading */}
+        <View style={styles.sectionHeader}>
+          <View>
+            <Text style={styles.sectionTitle}>
+              Your Consultation Services
+            </Text>
+            <Text style={styles.sectionSubtitle}>
+              Manage availability for each service
+            </Text>
+          </View>
+        </View>
+
+<Pressable
+  style={styles.addServiceButton}
+  onPress={() => {
+    if (showAddForm) {
+      setShowAddForm(false);
+      setEditingServiceId(null);
+      setServiceName("");
+      setServiceDescription("");
+      setServiceDuration("");
+      setServiceFee("");
+      setFormError("");
+    } else {
+      setEditingServiceId(null);
+      setServiceName("");
+      setServiceDescription("");
+      setServiceDuration("");
+      setServiceFee("");
+      setFormError("");
+      setShowAddForm(true);
+    }
+  }}
+>
+  <Text style={styles.addServiceButtonText}>
+    {showAddForm ? "− Cancel" : "+ Add New Service"}
+  </Text>
+</Pressable>
+
+
+{showAddForm && (
+  <View style={styles.formCard}>
+<Text style={styles.formTitle}>
+  {editingServiceId ? "Edit Consultation Service" : "New Consultation Service"}
+</Text>
+    <Text style={styles.inputLabel}>Service Name</Text>
+    <TextInput
+      style={styles.input}
+      placeholder="e.g. Dental Consultation"
+      placeholderTextColor="#9AA8B2"
+      value={serviceName}
+      onChangeText={setServiceName}
+    />
+
+    <Text style={styles.inputLabel}>Description</Text>
+    <TextInput
+      style={[styles.input, styles.descriptionInput]}
+      placeholder="Describe this consultation service"
+      placeholderTextColor="#9AA8B2"
+      value={serviceDescription}
+      onChangeText={setServiceDescription}
+      multiline
+    />
+
+    <Text style={styles.inputLabel}>Duration (minutes)</Text>
+    <TextInput
+      style={styles.input}
+      placeholder="e.g. 20"
+      placeholderTextColor="#9AA8B2"
+      value={serviceDuration}
+      onChangeText={setServiceDuration}
+      keyboardType="number-pad"
+    />
+
+    <Text style={styles.inputLabel}>Consultation Fee (Rs.)</Text>
+    <TextInput
+      style={styles.input}
+      placeholder="e.g. 1500"
+      placeholderTextColor="#9AA8B2"
+      value={serviceFee}
+      onChangeText={setServiceFee}
+      keyboardType="decimal-pad"
+    />
+
+    {formError ? (
+      <Text style={styles.formError}>{formError}</Text>
+    ) : null}
+
+    <Pressable
+      style={styles.saveButton}
+      onPress={addService}
+    >
+<Text style={styles.saveButtonText}>
+  {editingServiceId ? "Update Service" : "Save Service"}
+</Text>
+    </Pressable>
+  </View>
+)}
+
+        {/* Service Cards */}
+        {services.map((service) => (
+          <View key={service.id} style={styles.serviceCard}>
+            <View style={styles.serviceTop}>
+              <View style={styles.serviceIcon}>
+                <Text style={styles.serviceIconText}>✚</Text>
+              </View>
+
+              <View style={styles.serviceInfo}>
+                <Text style={styles.serviceName}>
+                  {service.name}
+                </Text>
+
+                <Text style={styles.serviceDescription}>
+                  {service.description}
+                </Text>
+              </View>
+            </View>
+
+            <View style={styles.serviceDetails}>
+              <View style={styles.detailItem}>
+                <Text style={styles.detailLabel}>DURATION</Text>
+                <Text style={styles.detailValue}>
+                  {service.duration} min
+                </Text>
+              </View>
+
+              <View style={styles.detailDivider} />
+
+              <View style={styles.detailItem}>
+                <Text style={styles.detailLabel}>CONSULTATION FEE</Text>
+                <Text style={styles.detailValue}>
+                  Rs. {service.fee.toLocaleString("en-PK")}
+                </Text>
+              </View>
+            </View>
+
+            <View style={styles.cardFooter}>
+              <View
+                style={[
+                  styles.statusBadge,
+                  service.enabled
+                    ? styles.activeBadge
+                    : styles.inactiveBadge,
+                ]}
+              >
+                <View
+                  style={[
+                    styles.statusDot,
+                    service.enabled
+                      ? styles.activeDot
+                      : styles.inactiveDot,
+                  ]}
+                />
+
+                <Text
+                  style={[
+                    styles.statusText,
+                    service.enabled
+                      ? styles.activeText
+                      : styles.inactiveText,
+                  ]}
+                >
+                  {service.enabled ? "Active" : "Inactive"}
+                </Text>
+              </View>
+
+              <Pressable
+  style={styles.editButton}
+  onPress={() => editService(service)}
+>
+  <Text style={styles.editButtonText}>Edit</Text>
+</Pressable>
+
+              <Pressable
+                style={[
+                  styles.toggleButton,
+                  service.enabled
+                    ? styles.disableButton
+                    : styles.enableButton,
+                ]}
+                onPress={() => toggleService(service.id)}
+              >
+                <Text
+                  style={[
+                    styles.toggleButtonText,
+                    service.enabled
+                      ? styles.disableButtonText
+                      : styles.enableButtonText,
+                  ]}
+                >
+                  {service.enabled ? "Disable" : "Enable"}
+                </Text>
+              </Pressable>
+            </View>
+          </View>
+        ))}
+
+        {/* Information */}
+        <View style={styles.infoCard}>
+          <Text style={styles.infoIcon}>ⓘ</Text>
+          <Text style={styles.infoText}>
+            Only active services are intended to be available
+            for patients when booking a consultation.
+          </Text>
+        </View>
+
+        <Text style={styles.footer}>
+          QLess · Healthcare, without the wait.
+        </Text>
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  safeArea: {
+    flex: 1,
+    backgroundColor: "#F5F8FA",
+  },
+  container: {
+    paddingHorizontal: 20,
+    paddingTop: 12,
+    paddingBottom: 35,
+  },
+  header: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginBottom: 24,
+  },
+  backButton: {
+    width: 42,
+    height: 42,
+    borderRadius: 14,
+    backgroundColor: "#FFFFFF",
+    alignItems: "center",
+    justifyContent: "center",
+    marginRight: 13,
+    borderWidth: 1,
+    borderColor: "#E5EDF0",
+  },
+  backText: {
+    fontSize: 32,
+    color: "#087E8B",
+    marginTop: -5,
+  },
+  headerText: {
+    flex: 1,
+  },
+  tag: {
+    fontSize: 10,
+    fontWeight: "800",
+    color: "#087E8B",
+    letterSpacing: 1.3,
+    marginBottom: 5,
+  },
+  title: {
+    fontSize: 25,
+    fontWeight: "800",
+    color: "#173042",
+  },
+  subtitle: {
+    fontSize: 12,
+    color: "#718096",
+    marginTop: 4,
+  },
+  overviewCard: {
+    backgroundColor: "#087E8B",
+    borderRadius: 20,
+    padding: 22,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginBottom: 28,
+  },
+  overviewLabel: {
+    color: "#C7F0ED",
+    fontSize: 10,
+    fontWeight: "800",
+    letterSpacing: 1,
+  },
+  overviewValue: {
+    color: "#FFFFFF",
+    fontSize: 30,
+    fontWeight: "800",
+    marginTop: 7,
+  },
+  overviewSubtitle: {
+    color: "#D7F2F0",
+    fontSize: 11,
+    marginTop: 4,
+  },
+  overviewIcon: {
+    width: 55,
+    height: 55,
+    borderRadius: 18,
+    backgroundColor: "#FFFFFF",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  overviewSymbol: {
+    color: "#087E8B",
+    fontSize: 25,
+    fontWeight: "800",
+  },
+  sectionHeader: {
+    marginBottom: 15,
+  },
+  sectionTitle: {
+    color: "#173042",
+    fontSize: 17,
+    fontWeight: "800",
+  },
+  sectionSubtitle: {
+    color: "#82909C",
+    fontSize: 11,
+    marginTop: 4,
+  },
+  serviceCard: {
+    backgroundColor: "#FFFFFF",
+    borderRadius: 18,
+    padding: 17,
+    marginBottom: 14,
+    borderWidth: 1,
+    borderColor: "#E8EEF1",
+  },
+  serviceTop: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
+  serviceIcon: {
+    width: 43,
+    height: 43,
+    borderRadius: 14,
+    backgroundColor: "#E6F5F4",
+    alignItems: "center",
+    justifyContent: "center",
+    marginRight: 12,
+  },
+  serviceIconText: {
+    color: "#087E8B",
+    fontSize: 20,
+    fontWeight: "800",
+  },
+  serviceInfo: {
+    flex: 1,
+  },
+  serviceName: {
+    color: "#173042",
+    fontSize: 14,
+    fontWeight: "800",
+  },
+  serviceDescription: {
+    color: "#84919C",
+    fontSize: 11,
+    marginTop: 4,
+    lineHeight: 16,
+  },
+  serviceDetails: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#F7FAFB",
+    borderRadius: 12,
+    padding: 13,
+    marginTop: 17,
+  },
+  detailItem: {
+    flex: 1,
+  },
+  detailLabel: {
+    color: "#8B98A3",
+    fontSize: 9,
+    fontWeight: "800",
+    letterSpacing: 0.5,
+  },
+  detailValue: {
+    color: "#173042",
+    fontSize: 13,
+    fontWeight: "800",
+    marginTop: 6,
+  },
+  detailDivider: {
+    width: 1,
+    height: 30,
+    backgroundColor: "#DDE6E9",
+    marginHorizontal: 12,
+  },
+  cardFooter: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginTop: 16,
+  },
+  statusBadge: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: 10,
+    paddingVertical: 7,
+    borderRadius: 20,
+  },
+  activeBadge: {
+    backgroundColor: "#DCFCE7",
+  },
+  inactiveBadge: {
+    backgroundColor: "#F1F5F9",
+  },
+  statusDot: {
+    width: 7,
+    height: 7,
+    borderRadius: 5,
+    marginRight: 6,
+  },
+  activeDot: {
+    backgroundColor: "#16A34A",
+  },
+  inactiveDot: {
+    backgroundColor: "#94A3B8",
+  },
+  statusText: {
+    fontSize: 11,
+    fontWeight: "700",
+  },
+  activeText: {
+    color: "#15803D",
+  },
+  inactiveText: {
+    color: "#64748B",
+  },
+  toggleButton: {
+    paddingHorizontal: 17,
+    paddingVertical: 9,
+    borderRadius: 10,
+  },
+  disableButton: {
+    backgroundColor: "#FFF1F2",
+  },
+  enableButton: {
+    backgroundColor: "#E6F5F4",
+  },
+  toggleButtonText: {
+    fontSize: 11,
+    fontWeight: "800",
+  },
+  disableButtonText: {
+    color: "#BE123C",
+  },
+  enableButtonText: {
+    color: "#087E8B",
+  },
+  infoCard: {
+    flexDirection: "row",
+    backgroundColor: "#EAF4F7",
+    borderRadius: 13,
+    padding: 14,
+    marginTop: 8,
+  },
+  infoIcon: {
+    color: "#087E8B",
+    fontSize: 18,
+    marginRight: 10,
+    fontWeight: "800",
+  },
+  infoText: {
+    flex: 1,
+    color: "#526B78",
+    fontSize: 11,
+    lineHeight: 17,
+  },
+  footer: {
+    textAlign: "center",
+    color: "#A0ADB5",
+    fontSize: 10,
+    marginTop: 25,
+  },
+  addServiceButton: {
+  backgroundColor: "#087E8B",
+  paddingVertical: 14,
+  borderRadius: 12,
+  alignItems: "center",
+  marginBottom: 18,
+},
+
+addServiceButtonText: {
+  color: "#FFFFFF",
+  fontSize: 13,
+  fontWeight: "800",
+},
+
+formCard: {
+  backgroundColor: "#FFFFFF",
+  padding: 18,
+  borderRadius: 18,
+  marginBottom: 20,
+  borderWidth: 1,
+  borderColor: "#DCE8EB",
+},
+
+formTitle: {
+  fontSize: 17,
+  fontWeight: "800",
+  color: "#173042",
+  marginBottom: 18,
+},
+
+inputLabel: {
+  fontSize: 12,
+  fontWeight: "700",
+  color: "#526575",
+  marginBottom: 7,
+  marginTop: 12,
+},
+
+input: {
+  backgroundColor: "#F7FAFB",
+  borderWidth: 1,
+  borderColor: "#E1E9EC",
+  borderRadius: 10,
+  paddingHorizontal: 13,
+  paddingVertical: 12,
+  fontSize: 13,
+  color: "#173042",
+},
+
+descriptionInput: {
+  minHeight: 75,
+  textAlignVertical: "top",
+},
+
+formError: {
+  color: "#DC2626",
+  fontSize: 12,
+  marginTop: 12,
+},
+
+saveButton: {
+  backgroundColor: "#087E8B",
+  paddingVertical: 14,
+  borderRadius: 11,
+  alignItems: "center",
+  marginTop: 20,
+},
+
+saveButtonText: {
+  color: "#FFFFFF",
+  fontWeight: "800",
+  fontSize: 13,
+},
+editButton: {
+  paddingHorizontal: 15,
+  paddingVertical: 9,
+  borderRadius: 10,
+  backgroundColor: "#EFF6FF",
+  marginLeft: "auto",
+  marginRight: 8,
+},
+
+editButtonText: {
+  color: "#2563EB",
+  fontSize: 11,
+  fontWeight: "800",
+},
+});
