@@ -60,12 +60,22 @@ export default function MyQueueScreen() {
             </Text>
           </View>
 
-          <TouchableOpacity
-            style={styles.homeButton}
-            onPress={handleGoHome}
-          >
-            <Text style={styles.homeButtonText}>Home</Text>
-          </TouchableOpacity>
+<View style={styles.headerActions}>
+  <TouchableOpacity
+    style={styles.homeButton}
+    onPress={() => router.push("/(patient)/appointment-history")}
+  >
+    <Text style={styles.homeButtonText}>History</Text>
+  </TouchableOpacity>
+
+  <TouchableOpacity
+    style={styles.homeButton}
+    onPress={handleGoHome}
+  >
+    <Text style={styles.homeButtonText}>Home</Text>
+  </TouchableOpacity>
+</View>
+        
         </View>
 
         {/* Active Queue */}
@@ -430,4 +440,8 @@ const styles = StyleSheet.create({
     marginTop: 12,
     marginBottom: 25,
   },
+  headerActions: {
+  flexDirection: "row",
+  gap: 8,
+},
 });

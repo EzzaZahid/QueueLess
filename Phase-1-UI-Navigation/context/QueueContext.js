@@ -5,12 +5,19 @@ const QueueContext = createContext(null);
 
 export function QueueProvider({ children }) {
   const [activeQueue, setActiveQueue] = useState(null);
+  const [queueHistory, setQueueHistory] = useState([]);
+
+  const addQueueToHistory = (queue) => {
+    setQueueHistory((previousHistory) => [queue, ...previousHistory]);
+  };
 
   return (
     <QueueContext.Provider
       value={{
         activeQueue,
         setActiveQueue,
+        queueHistory,
+        addQueueToHistory,
       }}
     >
       {children}

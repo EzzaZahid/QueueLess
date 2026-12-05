@@ -17,8 +17,7 @@ import { services } from "../../data/services";
 
 export default function QueueReview() {
   const params = useLocalSearchParams();
-  const { setActiveQueue } = useQueue();
-  const doctorId = Array.isArray(params.doctorId)
+  const { setActiveQueue, addQueueToHistory } = useQueue();  const doctorId = Array.isArray(params.doctorId)
     ? params.doctorId[0]
     : params.doctorId;
 
@@ -54,13 +53,17 @@ export default function QueueReview() {
 const handleConfirm = () => {
   const queueNumber = `QL-${Math.floor(100 + Math.random() * 900)}`;
 
-  setActiveQueue({
+  const queueData = {
     queueNumber,
     doctorId: doctor.id,
     serviceId: service.id,
     peopleAhead: service.peopleAhead,
     estimatedWait: service.peopleAhead * service.duration,
-  });
+    createdAt: new Date().toISOString(),
+  };
+
+  setActiveQueue(queueData);
+  addQueueToHistory(queueData);
 
   router.push({
     pathname: "/(patient)/queue-ticket",
