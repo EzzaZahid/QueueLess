@@ -184,6 +184,15 @@ export default function QueueTicket() {
           </Text>
         </View>
 
+        <Pressable
+  style={styles.primaryButton}
+  onPress={() => router.push("/(patient)/my-queue")}
+>
+  <Text style={styles.primaryButtonText}>
+    Track My Queue →
+  </Text>
+</Pressable>
+
         {/* Home Button */}
         <Pressable
           style={styles.primaryButton}
