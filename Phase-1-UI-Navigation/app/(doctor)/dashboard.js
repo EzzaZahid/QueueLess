@@ -1,3 +1,4 @@
+import { useDoctorQueue } from "../../context/DoctorQueueContext";
 import { router } from "expo-router";
 import React from "react";
 import {
@@ -10,43 +11,53 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-const queueStats = [
-  { label: "Waiting", value: "05", symbol: "◷", color: "#D97706", bg: "#FEF3C7" },
-  { label: "Serving", value: "01", symbol: "●", color: "#087E8B", bg: "#CCFBF1" },
-  { label: "Completed", value: "12", symbol: "✓", color: "#16A34A", bg: "#DCFCE7" },
-];
-
-const upcomingPatients = [
-  {
-    number: "QL-104",
-    name: "Muhammad Ahmed",
-    service: "General Consultation",
-    time: "10:30 AM",
-    status: "Next",
-  },
-  {
-    number: "QL-105",
-    name: "Fatima Noor",
-    service: "Follow-up Visit",
-    time: "10:50 AM",
-    status: "Waiting",
-  },
-  {
-    number: "QL-106",
-    name: "Ali Hassan",
-    service: "General Consultation",
-    time: "11:10 AM",
-    status: "Waiting",
-  },
-];
 
 export default function DoctorDashboard() {
+  const { patients, getServingPatient } = useDoctorQueue();
+
+  const servingPatient = getServingPatient();
+
+  const waitingPatients = patients.filter(
+    (patient) => patient.status === "Waiting"
+  );
+
+  const completedPatients = patients.filter(
+    (patient) => patient.status === "Completed"
+  );
+
+  const queueStats = [
+    {
+      label: "Waiting",
+      value: String(waitingPatients.length).padStart(2, "0"),
+      symbol: "◷",
+      color: "#D97706",
+      bg: "#FEF3C7",
+    },
+    {
+      label: "Serving",
+      value: String(servingPatient ? 1 : 0).padStart(2, "0"),
+      symbol: "●",
+      color: "#087E8B",
+      bg: "#CCFBF1",
+    },
+    {
+      label: "Completed",
+      value: String(completedPatients.length).padStart(2, "0"),
+      symbol: "✓",
+      color: "#16A34A",
+      bg: "#DCFCE7",
+    },
+  ];
+
+  const upcomingPatients = waitingPatients.slice(0, 3);
+
   const today = new Date().toLocaleDateString("en-US", {
     weekday: "long",
     month: "long",
     day: "numeric",
   });
 
+  // Keep your existing return (...) below this point.
   return (
     <SafeAreaView style={styles.safeArea}>
       <StatusBar barStyle="dark-content" backgroundColor="#F5F8FA" />
@@ -107,94 +118,123 @@ export default function DoctorDashboard() {
           ))}
         </View>
 
-        {/* Currently Serving */}
-        <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>Currently Serving</Text>
+{/* Currently Serving */}
+<View style={styles.sectionHeader}>
+  <Text style={styles.sectionTitle}>Currently Serving</Text>
+</View>
+
+<View style={styles.currentCard}>
+  {servingPatient ? (
+    <>
+      <View style={styles.currentTop}>
+        <View>
+          <Text style={styles.currentLabel}>NOW CONSULTING</Text>
+          <Text style={styles.currentPatient}>
+            {servingPatient.name}
+          </Text>
+          <Text style={styles.currentService}>
+            {servingPatient.service}
+          </Text>
         </View>
 
-        <View style={styles.currentCard}>
-          <View style={styles.currentTop}>
-            <View>
-              <Text style={styles.currentLabel}>NOW CONSULTING</Text>
-              <Text style={styles.currentPatient}>Sara Malik</Text>
-              <Text style={styles.currentService}>
-                General Consultation
-              </Text>
-            </View>
+        <View style={styles.queueNumberBadge}>
+          <Text style={styles.queueNumberLabel}>QUEUE NO.</Text>
+          <Text style={styles.queueNumber}>
+            {servingPatient.number}
+          </Text>
+        </View>
+      </View>
 
-            <View style={styles.queueNumberBadge}>
-              <Text style={styles.queueNumberLabel}>QUEUE NO.</Text>
-              <Text style={styles.queueNumber}>QL-103</Text>
-            </View>
-          </View>
+      <View style={styles.currentDivider} />
 
-          <View style={styles.currentDivider} />
+      <View style={styles.currentFooter}>
+        <Text style={styles.currentFooterText}>
+          Consultation in progress
+        </Text>
+        <View style={styles.servingIndicator} />
+      </View>
+    </>
+  ) : (
+    <View style={{ paddingVertical: 12 }}>
+      <Text style={styles.currentPatient}>
+        No patient currently serving
+      </Text>
+      <Text style={styles.currentService}>
+        Call the next patient from Queue Management.
+      </Text>
+    </View>
+  )}
+</View>
 
-          <View style={styles.currentFooter}>
-            <Text style={styles.currentFooterText}>
-              Consultation in progress
+
+{/* Upcoming Patients */}
+<View style={styles.sectionHeader}>
+  <View>
+    <Text style={styles.sectionTitle}>Upcoming Patients</Text>
+    <Text style={styles.sectionSubtitle}>
+      Patients waiting in your queue
+    </Text>
+  </View>
+
+  <Text style={styles.patientCount}>
+    {waitingPatients.length} Waiting
+  </Text>
+</View>
+
+<View style={styles.patientList}>
+  {upcomingPatients.length > 0 ? (
+    upcomingPatients.map((patient, index) => (
+      <View key={patient.id}>
+        <View style={styles.patientRow}>
+          <View style={styles.patientPosition}>
+            <Text style={styles.positionNumber}>
+              {index + 1}
             </Text>
-            <View style={styles.servingIndicator} />
           </View>
-        </View>
 
-        {/* Upcoming Patients */}
-        <View style={styles.sectionHeader}>
-          <View>
-            <Text style={styles.sectionTitle}>Upcoming Patients</Text>
-            <Text style={styles.sectionSubtitle}>
-              Patients waiting in your queue
+          <View style={styles.patientInfo}>
+            <Text style={styles.patientName}>
+              {patient.name}
+            </Text>
+
+            <Text style={styles.patientService}>
+              {patient.service}
+            </Text>
+
+            <Text style={styles.patientQueueNumber}>
+              {patient.number}
             </Text>
           </View>
 
-          <Text style={styles.patientCount}>05 Waiting</Text>
+          <View style={styles.patientRight}>
+            <Text style={styles.patientTime}>
+              {patient.time}
+            </Text>
+
+            <Text
+              style={[
+                styles.patientStatus,
+                index === 0 && styles.nextStatus,
+              ]}
+            >
+              {index === 0 ? "Next" : "Waiting"}
+            </Text>
+          </View>
         </View>
 
-        <View style={styles.patientList}>
-          {upcomingPatients.map((patient, index) => (
-            <View key={patient.number}>
-              <View style={styles.patientRow}>
-                <View style={styles.patientPosition}>
-                  <Text style={styles.positionNumber}>
-                    {index + 1}
-                  </Text>
-                </View>
+        {index !== upcomingPatients.length - 1 && (
+          <View style={styles.patientDivider} />
+        )}
+      </View>
+    ))
+  ) : (
+    <Text style={styles.currentService}>
+      No patients are waiting in the queue.
+    </Text>
+  )}
+</View>
 
-                <View style={styles.patientInfo}>
-                  <Text style={styles.patientName}>
-                    {patient.name}
-                  </Text>
-                  <Text style={styles.patientService}>
-                    {patient.service}
-                  </Text>
-                  <Text style={styles.patientQueueNumber}>
-                    {patient.number}
-                  </Text>
-                </View>
-
-                <View style={styles.patientRight}>
-                  <Text style={styles.patientTime}>
-                    {patient.time}
-                  </Text>
-                  <Text
-                    style={[
-                      styles.patientStatus,
-                      patient.status === "Next" && styles.nextStatus,
-                    ]}
-                  >
-                    {patient.status}
-                  </Text>
-                </View>
-              </View>
-
-              {index !== upcomingPatients.length - 1 && (
-                <View style={styles.patientDivider} />
-              )}
-            </View>
-          ))}
-        </View>
-
-        <Pressable
+<Pressable
   style={styles.manageQueueButton}
   onPress={() => router.push("/(doctor)/queue")}
 >
@@ -202,6 +242,7 @@ export default function DoctorDashboard() {
     Manage Full Queue →
   </Text>
 </Pressable>
+
 
         {/* Footer */}
         <Text style={styles.footer}>
