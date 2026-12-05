@@ -1,4 +1,4 @@
-
+import React, { useState } from "react";
 import {
   View,
   Text,
@@ -7,6 +7,7 @@ import {
   StyleSheet,
   StatusBar,
   Alert,
+  Modal,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router, useLocalSearchParams } from "expo-router";
@@ -14,7 +15,7 @@ import { doctors } from "../../../data/doctors";
 
 export default function DoctorDetails() {
   const { id } = useLocalSearchParams();
-
+  const [busyModalVisible, setBusyModalVisible] = useState(false);
   const doctor = doctors.find((item) => item.id === id);
 
   if (!doctor) {
@@ -180,33 +181,62 @@ export default function DoctorDetails() {
             <Text style={styles.actionFee}>{doctor.fee}</Text>
           </View>
 
-          <Pressable
-            style={styles.primaryButton}
-            onPress={() => {
-              if (!isAvailable) {
-                Alert.alert(
-                  "Doctor currently busy",
-                  "This doctor is currently marked as busy in our sample data."
-                );
-                return;
-              }
+<Pressable
+  style={styles.primaryButton}
+  onPress={() => {
+    if (doctor.availability !== "Available") {
+      setBusyModalVisible(true);
+      return;
+    }
 
-              Alert.alert(
-                "Continue to consultation",
-                "Service selection and queue joining will be implemented in Part 3."
-              );
-            }}
-          >
-            <Text style={styles.primaryButtonText}>
-              Continue →
-            </Text>
-          </Pressable>
+    router.push({
+      pathname: "/(patient)/select-service",
+      params: { doctorId: doctor.id },
+    });
+  }}
+>
+  <Text style={styles.primaryButtonText}>
+    Continue →
+  </Text>
+</Pressable>
+
         </View>
 
         <Text style={styles.bottomNote}>
           QLess · Healthcare, without the wait.
         </Text>
       </ScrollView>
+
+      <Modal
+  transparent={true}
+  visible={busyModalVisible}
+  animationType="fade"
+  onRequestClose={() => setBusyModalVisible(false)}
+>
+  <View style={styles.modalOverlay}>
+    <View style={styles.modalCard}>
+      <Text style={styles.modalIcon}>!</Text>
+
+      <Text style={styles.modalTitle}>
+        Doctor Currently Busy
+      </Text>
+
+      <Text style={styles.modalMessage}>
+        {doctor.name} is currently marked as busy.
+        Please select another available doctor.
+      </Text>
+
+      <Pressable
+        style={styles.modalButton}
+        onPress={() => setBusyModalVisible(false)}
+      >
+        <Text style={styles.modalButtonText}>
+          Got it
+        </Text>
+      </Pressable>
+    </View>
+  </View>
+</Modal>
     </SafeAreaView>
   );
 }
@@ -449,4 +479,56 @@ const styles = StyleSheet.create({
     marginTop: 8,
     marginBottom: 20,
   },
+  modalOverlay: {
+  flex: 1,
+  backgroundColor: "rgba(0,0,0,0.45)",
+  justifyContent: "center",
+  alignItems: "center",
+  padding: 25,
+},
+modalCard: {
+  backgroundColor: "#FFFFFF",
+  width: "100%",
+  maxWidth: 350,
+  borderRadius: 22,
+  padding: 25,
+  alignItems: "center",
+},
+modalIcon: {
+  width: 48,
+  height: 48,
+  borderRadius: 24,
+  backgroundColor: "#FEE2E2",
+  color: "#DC2626",
+  textAlign: "center",
+  textAlignVertical: "center",
+  fontSize: 28,
+  fontWeight: "800",
+  overflow: "hidden",
+},
+modalTitle: {
+  fontSize: 19,
+  fontWeight: "800",
+  color: "#163333",
+  marginTop: 16,
+},
+modalMessage: {
+  fontSize: 14,
+  color: "#718096",
+  textAlign: "center",
+  lineHeight: 22,
+  marginTop: 10,
+},
+modalButton: {
+  backgroundColor: "#0D9488",
+  paddingVertical: 13,
+  paddingHorizontal: 35,
+  borderRadius: 12,
+  marginTop: 22,
+},
+modalButtonText: {
+  color: "#FFFFFF",
+  fontWeight: "800",
+  fontSize: 14,
+},
 });

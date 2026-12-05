@@ -7,6 +7,10 @@ import {
   StyleSheet,
   Pressable,
   ScrollView,
+   KeyboardAvoidingView,
+  Keyboard,
+  TouchableWithoutFeedback,
+  Platform,
 } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 
@@ -61,160 +65,178 @@ export default function AuthScreen() {
     );
   }
 
-  return (
-    <ScrollView
-      style={styles.screen}
-      contentContainerStyle={styles.scrollContent}
-      keyboardShouldPersistTaps="handled"
-    >
-      <Pressable onPress={() => router.back()}>
-        <Text style={styles.back}>{"<"} Back</Text>
-      </Pressable>
 
-      <View style={styles.logo}>
-        <Text style={styles.logoText}>Q</Text>
-      </View>
+return (
+  <KeyboardAvoidingView
+    style={{ flex: 1 }}
+    behavior={Platform.OS === "ios" ? "padding" : "height"}
+    keyboardVerticalOffset={Platform.OS === "ios" ? 20 : 0}
+  >
+    <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
+      <ScrollView
+        style={styles.screen}
+        contentContainerStyle={[
+          styles.scrollContent,
+          { flexGrow: 1, paddingBottom: 40 },
+        ]}
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
+        showsVerticalScrollIndicator={false}
+      >
+        <Pressable onPress={() => router.back()}>
+          <Text style={styles.back}>{"<"} Back</Text>
+        </Pressable>
 
-      <Text style={styles.brand}>QLess</Text>
+        <View style={styles.logo}>
+          <Text style={styles.logoText}>Q</Text>
+        </View>
 
-      <Text style={styles.heading}>
-        {isSignup ? "Create your account" : "Welcome back!"}
-      </Text>
+        <Text style={styles.brand}>QLess</Text>
 
-      <Text style={styles.subtitle}>
-        {isDoctor
-          ? "Continue as Doctor / Staff"
-          : "Continue as Patient"}
-      </Text>
-
-      <View style={styles.roleBadge}>
-        <Text style={styles.roleText}>
-          {isDoctor ? "DOCTOR / STAFF ACCOUNT" : "PATIENT ACCOUNT"}
+        <Text style={styles.heading}>
+          {isSignup ? "Create your account" : "Welcome back!"}
         </Text>
-      </View>
 
-      <View style={styles.form}>
-        <View style={styles.tabs}>
-          <Pressable
-            style={[styles.tab, !isSignup && styles.activeTab]}
-            onPress={() => {
-              setMode("login");
-              setError("");
-            }}
-          >
-            <Text style={[styles.tabText, !isSignup && styles.activeTabText]}>
-              Login
-            </Text>
-          </Pressable>
+        <Text style={styles.subtitle}>
+          {isDoctor
+            ? "Continue as Doctor / Staff"
+            : "Continue as Patient"}
+        </Text>
 
-          <Pressable
-            style={[styles.tab, isSignup && styles.activeTab]}
-            onPress={() => {
-              setMode("signup");
-              setError("");
-            }}
-          >
-            <Text style={[styles.tabText, isSignup && styles.activeTabText]}>
-              Sign Up
-            </Text>
-          </Pressable>
+        <View style={styles.roleBadge}>
+          <Text style={styles.roleText}>
+            {isDoctor ? "DOCTOR / STAFF ACCOUNT" : "PATIENT ACCOUNT"}
+          </Text>
         </View>
 
-        {isSignup && (
-          <>
-            <Text style={styles.label}>Full Name</Text>
-            <TextInput
-              style={styles.input}
-              placeholder="Enter your full name"
-              placeholderTextColor="#94A3B8"
-              value={name}
-              onChangeText={setName}
-              autoCapitalize="words"
-            />
-          </>
-        )}
+        <View style={styles.form}>
+          <View style={styles.tabs}>
+            <Pressable
+              style={[styles.tab, !isSignup && styles.activeTab]}
+              onPress={() => {
+                setMode("login");
+                setError("");
+              }}
+            >
+              <Text style={[styles.tabText, !isSignup && styles.activeTabText]}>
+                Login
+              </Text>
+            </Pressable>
 
-        <Text style={styles.label}>Email Address</Text>
-        <TextInput
-          style={styles.input}
-          placeholder="example@email.com"
-          placeholderTextColor="#94A3B8"
-          value={email}
-          onChangeText={setEmail}
-          keyboardType="email-address"
-          autoCapitalize="none"
-        />
-
-        <Text style={styles.label}>Password</Text>
-        <View style={styles.passwordContainer}>
-          <TextInput
-            style={styles.passwordInput}
-            placeholder="Enter your password"
-            placeholderTextColor="#94A3B8"
-            value={password}
-            onChangeText={setPassword}
-            secureTextEntry={!showPassword}
-          />
-          <Pressable onPress={() => setShowPassword(!showPassword)}>
-            <Text style={styles.showPassword}>
-              {showPassword ? "Hide" : "Show"}
-            </Text>
-          </Pressable>
-        </View>
-
-        {isSignup && (
-          <>
-            <Text style={styles.label}>Confirm Password</Text>
-            <TextInput
-              style={styles.input}
-              placeholder="Re-enter your password"
-              placeholderTextColor="#94A3B8"
-              value={confirmPassword}
-              onChangeText={setConfirmPassword}
-              secureTextEntry={!showPassword}
-            />
-          </>
-        )}
-
-        {isDoctor && isSignup && (
-          <View style={styles.notice}>
-            <Text style={styles.noticeTitle}>Doctor verification</Text>
-            <Text style={styles.noticeText}>
-              Doctor and staff accounts will require clinic/admin
-              approval before receiving access to queue management.
-            </Text>
+            <Pressable
+              style={[styles.tab, isSignup && styles.activeTab]}
+              onPress={() => {
+                setMode("signup");
+                setError("");
+              }}
+            >
+              <Text style={[styles.tabText, isSignup && styles.activeTabText]}>
+                Sign Up
+              </Text>
+            </Pressable>
           </View>
-        )}
 
-        {!!error && (
-          <Text style={styles.error}>{error}</Text>
-        )}
+          {isSignup && (
+            <>
+              <Text style={styles.label}>Full Name</Text>
+              <TextInput
+                style={styles.input}
+                placeholder="Enter your full name"
+                placeholderTextColor="#94A3B8"
+                value={name}
+                onChangeText={setName}
+                autoCapitalize="words"
+                returnKeyType="next"
+              />
+            </>
+          )}
 
-        <Pressable style={styles.submitButton} onPress={handleSubmit}>
-          <Text style={styles.submitText}>
-            {isSignup ? "Create Account" : "Login"}
-          </Text>
-        </Pressable>
+          <Text style={styles.label}>Email Address</Text>
+          <TextInput
+            style={styles.input}
+            placeholder="example@email.com"
+            placeholderTextColor="#94A3B8"
+            value={email}
+            onChangeText={setEmail}
+            keyboardType="email-address"
+            autoCapitalize="none"
+            returnKeyType="next"
+          />
 
-        <Pressable
-          onPress={() => {
-            setMode(isSignup ? "login" : "signup");
-            setError("");
-          }}
-        >
-          <Text style={styles.switchText}>
-            {isSignup
-              ? "Already have an account? Login"
-              : "Don't have an account? Sign Up"}
-          </Text>
-        </Pressable>
-      </View>
+          <Text style={styles.label}>Password</Text>
+          <View style={styles.passwordContainer}>
+            <TextInput
+              style={styles.passwordInput}
+              placeholder="Enter your password"
+              placeholderTextColor="#94A3B8"
+              value={password}
+              onChangeText={setPassword}
+              secureTextEntry={!showPassword}
+              returnKeyType={isSignup ? "next" : "done"}
+            />
+            <Pressable onPress={() => setShowPassword(!showPassword)}>
+              <Text style={styles.showPassword}>
+                {showPassword ? "Hide" : "Show"}
+              </Text>
+            </Pressable>
+          </View>
 
-      <Text style={styles.footer}>
-        Your time matters. Your healthcare, simplified.
-      </Text>
-    </ScrollView>
-  );
+          {isSignup && (
+            <>
+              <Text style={styles.label}>Confirm Password</Text>
+              <TextInput
+                style={styles.input}
+                placeholder="Re-enter your password"
+                placeholderTextColor="#94A3B8"
+                value={confirmPassword}
+                onChangeText={setConfirmPassword}
+                secureTextEntry={!showPassword}
+                returnKeyType="done"
+              />
+            </>
+          )}
+
+          {isDoctor && isSignup && (
+            <View style={styles.notice}>
+              <Text style={styles.noticeTitle}>Doctor verification</Text>
+              <Text style={styles.noticeText}>
+                Doctor and staff accounts will require clinic/admin
+                approval before receiving access to queue management.
+              </Text>
+            </View>
+          )}
+
+          {!!error && (
+            <Text style={styles.error}>{error}</Text>
+          )}
+
+          <Pressable style={styles.submitButton} onPress={handleSubmit}>
+            <Text style={styles.submitText}>
+              {isSignup ? "Create Account" : "Login"}
+            </Text>
+          </Pressable>
+
+          <Pressable
+            onPress={() => {
+              setMode(isSignup ? "login" : "signup");
+              setError("");
+            }}
+          >
+            <Text style={styles.switchText}>
+              {isSignup
+                ? "Already have an account? Login"
+                : "Don't have an account? Sign Up"}
+            </Text>
+          </Pressable>
+        </View>
+
+        <Text style={styles.footer}>
+          Your time matters. Your healthcare, simplified.
+        </Text>
+      </ScrollView>
+    </TouchableWithoutFeedback>
+  </KeyboardAvoidingView>
+);
 }
 
 const styles = StyleSheet.create({
